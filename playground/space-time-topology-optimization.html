@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Playground draft: space-time topology optimization for additive manufacturing.">
+    <title>Space-Time Optimization | Review Draft</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #111;
+            --muted: #53666c;
+            --link: #006b89;
+            --accent: #004e68;
+            --cyan: #00a6d6;
+            --line: #c9e3eb;
+            --paper: #fff;
+            --page: #f1f9fb;
+            --panel: #e9f6fa;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { margin: 0; color: var(--ink); background: var(--page); font: 16px/1.55 Helvetica, Arial, sans-serif; }
+        a { color: var(--link); text-decoration: none; }
+        a:hover { color: var(--accent); text-decoration: underline; }
+        a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+        .page { max-width: 1160px; margin: 0 auto; padding: 26px 30px 50px; background: var(--paper); box-shadow: 0 8px 32px rgba(32,52,66,.08); }
+        .draft-label { display: inline-block; margin: 0 0 .65rem; padding: .24rem .62rem; border-radius: 999px; background: #e3f4f9; color: #005773; font-size: .76rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+        .hero { display: grid; grid-template-columns: 1fr; gap: .7rem; margin: 0 -30px 1rem; padding: 1.25rem 30px .8rem; border-top: 4px solid var(--cyan); background: linear-gradient(115deg,#e5f6fb 0%,#f2fafc 62%,#fff 100%); }
+        h1 { max-width: none; margin: 0 0 .45rem; color: var(--ink); font: normal clamp(2.3rem,4.5vw,3.45rem)/1.06 Constantia,"Lucida Bright",Georgia,serif; letter-spacing: -.025em; }
+        .lede { max-width: none; margin: 0; color: #3c555e; font-size: 1.07rem; }
+        .hero-teaser { margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: #fff; box-shadow: 0 3px 12px rgba(0,89,116,.08); }
+        .hero-teaser img { display: block; width: 100%; height: clamp(200px,32vw,360px); padding: .4rem; object-fit: contain; }
+        .hero-teaser figcaption { padding: .42rem .7rem; border-top: 1px solid var(--line); color: #183e4b; font-size: .88rem; font-weight: 600; text-align: center; }
+        .papers { margin-top: 2rem; scroll-margin-top: 1rem; }
+        .papers h2 { margin: 0 0 .2rem; padding-bottom: .55rem; border-bottom: 2px solid var(--line); color: #111; font: normal 1.65rem/1.2 Constantia,"Lucida Bright",Georgia,serif; }
+        .paper-list { display: grid; grid-template-columns: 1fr; }
+        .paper { display: grid; grid-template-columns: 148px minmax(0,1fr); gap: 1rem; align-items: center; min-width: 0; padding: .85rem .2rem; border-bottom: 1px solid var(--line); }
+        .paper-thumb { display: block; width: 148px; height: 96px; padding: .28rem; object-fit: contain; border-radius: 4px; background: #eff8fb; }
+        .paper-copy { min-width: 0; }
+        .paper h3 { margin: 0 0 .22rem; font: 600 1rem/1.35 Helvetica,Arial,sans-serif; }
+        .paper p { margin: .14rem 0; }
+        .authors { color: #394854; font-size: .9rem; }
+        .venue { color: var(--muted); font-size: .87rem; font-style: italic; }
+        .paper-links { display: block; overflow-x: auto; white-space: nowrap; margin-top: .34rem !important; font-size: .87rem; }
+        .paper-badge { display: inline-block; margin: .22rem 0 .15rem; padding: .12rem .42rem; border-radius: 3px; background: #e1f4f9; color: #005773; font-size: .72rem; font-weight: 700; }
+        .paper-highlight { margin: .25rem 0 .7rem 164px; }
+        .funding { margin-top: 2.6rem; padding: 1.25rem 1.35rem; border-top: 3px solid var(--cyan); border-radius: 0 0 7px 7px; background: #eff8fb; scroll-margin-top: 1rem; }
+        .funding h2 { margin: 0 0 .65rem; color: #111; font: normal 1.6rem/1.2 Constantia,"Lucida Bright",Georgia,serif; }
+        .funding-list { display: grid; grid-template-columns: 1fr; gap: .65rem; }
+        .funding-row { display: grid; grid-template-columns: 118px minmax(0,1fr); gap: 1rem; align-items: center; min-height: 84px; padding: .65rem; border: 1px solid var(--line); border-radius: 5px; background: rgba(255,255,255,.78); }
+        .funding-logo { display: flex; width: 118px; height: 66px; align-items: center; justify-content: center; }
+        .funding-logo img { display: block; max-width: 100%; max-height: 60px; object-fit: contain; }
+        .funding-copy strong { display: block; color: #005773; }
+        .funding-copy p { margin: .12rem 0 0; color: #394854; font-size: .92rem; }
+        .funding-copy .awardee { color: var(--muted); font-size: .84rem; }
+        .footer { margin-top: 2rem; padding-top: .8rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+        @media (max-width: 760px) {
+            .page { padding: 18px 16px 36px; }
+            .hero { grid-template-columns: 1fr; gap: .65rem; margin: 0 -16px .8rem; padding: 1rem 16px .65rem; }
+            .hero-teaser img { height: 220px; }
+            .paper { grid-template-columns: 112px minmax(0,1fr); gap: .7rem; padding: .75rem 0; }
+            .paper-thumb { width: 112px; height: 82px; }
+            .paper-highlight { margin-left: 120px; }
+            .funding-row { grid-template-columns: 88px minmax(0,1fr); gap: .7rem; }
+            .funding-logo { width: 88px; }
+        }
+        @media (max-width: 430px) {
+            .paper { grid-template-columns: 88px minmax(0,1fr); gap: .55rem; }
+            .paper-thumb { width: 88px; height: 72px; }
+            .paper h3 { font-size: .94rem; }
+            .authors, .venue, .paper-links { font-size: .82rem; }
+            .paper-highlight { margin-left: 96px; }
+        }
+    </style>
+</head>
+<body>
+<main class="page">
+    <p class="draft-label">Playground draft · for review</p>
+
+    <header class="hero">
+        <div>
+            <h1>Space-Time Optimization</h1>
+            <p class="lede">Space-time optimization uses a scalar field to encode the fabrication sequence, allowing structural layout and fabrication sequence to be optimized together. This can reveal non-conventional fabrication strategies and create new opportunities to improve both structural and manufacturing quality.</p>
+        </div>
+        <figure class="hero-teaser"><img src="../data/teaser/space-time.gif" alt="Animation of space-time topology optimization for additive manufacturing"><figcaption>Space-time optimization of structural layout and fabrication sequence</figcaption></figure>
+    </header>
+
+    <section class="papers" id="papers" aria-labelledby="papers-title">
+        <h2 id="papers-title">Papers</h2>
+        <div class="paper-list">
+            <article class="paper">
+                <img class="paper-thumb" src="../data/teaser/space-time.gif" alt="Structural layout and fabrication sequence optimized together">
+                <div class="paper-copy"><h3>Space-Time Topology Optimization for Additive Manufacturing: Concurrent Optimization of Structural Layout and Fabrication Sequence</h3><p class="authors">Weiming Wang, Dirk Munro, Charlie C.L. Wang, Fred van Keulen, and Jun Wu</p><p class="venue">Structural and Multidisciplinary Optimization, 2020</p><p class="paper-links"><a href="https://doi.org/10.1007/s00158-019-02420-6" target="_blank" rel="noopener noreferrer">DOI</a> · <a class="bib-link" href="bibtex/space-time-topology-optimization-concurrent-structure-sequence.bib" download>BibTeX</a> · <a href="https://www.dropbox.com/s/ardn5snuakxfjke/Space_Time_Topology_Optimization.pdf?dl=0" target="_blank" rel="noopener noreferrer">PDF</a> · <a href="../projects/2019-space-time-topology-optimization.html">Project page</a></p></div>
+            </article>
+            <p class="paper-highlight"><span class="paper-badge"><a href="https://research.tudelft.nl/en/publications/space-time-topology-optimization-for-additive-manufacturing-concu/prizes/" target="_blank" rel="noopener noreferrer">2019 ISSMO/Springer Prize</a></span></p>
+            <article class="paper">
+                <img class="paper-thumb" src="../data/teaser/distortion.png" alt="Fabrication sequence optimization to minimize distortion in a multi-axis additive manufacturing build">
+                <div class="paper-copy"><h3>Fabrication Sequence Optimization for Minimizing Distortion in Multi-Axis Additive Manufacturing</h3><p class="authors">Weiming Wang, Fred van Keulen, and Jun Wu</p><p class="venue">Computer Methods in Applied Mechanics and Engineering, 2023</p><p class="paper-links"><a href="https://doi.org/10.1016/j.cma.2023.115899" target="_blank" rel="noopener noreferrer">DOI</a> · <a class="bib-link" href="bibtex/fabrication-sequence-optimization-minimizing-distortion.bib" download>BibTeX</a> · <a href="https://arxiv.org/abs/2212.13307" target="_blank" rel="noopener noreferrer">arXiv</a> · <a href="https://www.dropbox.com/s/9wp7j7vy6a7yc8w/CMAME2023_Fabrication_Sequence_Optimization_for_Distortion_Minimization.pdf?dl=0" target="_blank" rel="noopener noreferrer">PDF</a> · <a href="../projects/2023-distortion-minimization.html">Project page</a></p></div>
+            </article>
+            <article class="paper">
+                <img class="paper-thumb" src="../data/teaser/anisotropy.png" alt="Anisotropic material design for wire and arc additive manufacturing">
+                <div class="paper-copy"><h3>Space-time Topology Optimization for Anisotropic Materials in Wire and Arc Additive Manufacturing</h3><p class="authors">Kai Wu, Weiming Wang, Fred van Keulen, and Jun Wu</p><p class="venue">International Journal of Mechanical Sciences, 2024</p><p class="paper-links"><a href="https://doi.org/10.1016/j.ijmecsci.2024.109712" target="_blank" rel="noopener noreferrer">DOI</a> · <a class="bib-link" href="bibtex/space-time-topology-optimization-anisotropic-materials.bib" download>BibTeX</a></p></div>
+            </article>
+            <article class="paper">
+                <img class="paper-thumb" src="../data/teaser/Heat_regularization.png" alt="Virtual heat field used to regularize the fabrication sequence">
+                <div class="paper-copy"><h3>Regularization in Space-Time Topology Optimization for Additive Manufacturing</h3><p class="authors">Weiming Wang, Kai Wu, Fred van Keulen, and Jun Wu</p><p class="venue">Computer Methods in Applied Mechanics and Engineering, 2024</p><p class="paper-links"><a href="https://doi.org/10.1016/j.cma.2024.117202" target="_blank" rel="noopener noreferrer">DOI</a> · <a class="bib-link" href="bibtex/regularization-space-time-topology-optimization.bib" download>BibTeX</a> · <a href="https://arxiv.org/abs/2404.13059" target="_blank" rel="noopener noreferrer">arXiv</a> · <a href="https://www.dropbox.com/scl/fi/1jnswo4ykhag8oyc5irm3/CMAME2024_Regularization_in_space-time_topology_optimization_for_additive_manufacturing.pdf?rlkey=zs8jik4zproo7xhzc93412kbu&amp;dl=0" target="_blank" rel="noopener noreferrer">PDF</a> · <a href="../projects/2024-regularization-spacetime.html">Project page</a></p></div>
+            </article>
+            <article class="paper">
+                <img class="paper-thumb" src="../data/teaser/residualstress.png" alt="Residual-stress-constrained design for multi-axis additive manufacturing">
+                <div class="paper-copy"><h3>Residual Stress-Constrained Space-Time Topology Optimization for Multi-Axis Additive Manufacturing</h3><p class="authors">Kai Wu, Fred van Keulen, and Jun Wu</p><p class="venue">Computer Methods in Applied Mechanics and Engineering, 2025</p><p class="paper-links"><a href="https://doi.org/10.1016/j.cma.2025.117913" target="_blank" rel="noopener noreferrer">DOI</a> · <a class="bib-link" href="bibtex/residual-stress-constrained-space-time-topology-optimization.bib" download>BibTeX</a></p></div>
+            </article>
+            <article class="paper">
+                <img class="paper-thumb" src="../data/teaser/MultiPlanar.png" alt="Multi-planar slicing for multi-axis additive manufacturing">
+                <div class="paper-copy"><h3>Differentiable Modelling and Optimization of Multi-Planar Slicing for Multi-Axis Additive Manufacturing</h3><p class="authors">Vibhas Mishra and Jun Wu</p><p class="venue">Structural and Multidisciplinary Optimization, 2026</p><p class="paper-links"><a href="https://doi.org/10.1007/s00158-025-04240-3" target="_blank" rel="noopener noreferrer">DOI</a> · <a class="bib-link" href="bibtex/differentiable-modelling-multi-planar-slicing-multi-axis-am.bib" download>BibTeX</a></p></div>
+            </article>
+        </div>
+    </section>
+
+    <section class="funding" id="funding" aria-labelledby="funding-title">
+        <h2 id="funding-title">Funding</h2>
+        <div class="funding-list">
+            <div class="funding-row">
+                <a class="funding-logo" href="https://www.nwo.nl/en" aria-label="Dutch Research Council (NWO)" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/NWO_logo.svg" alt="NWO logo"></a>
+                <div class="funding-copy"><strong>Dutch Research Council (NWO)</strong><p>Talent Programme — Vidi · 2023–2029</p><p class="awardee">Awardee: Jun Wu</p></div>
+            </div>
+            <div class="funding-row">
+                <a class="funding-logo" href="https://european-union.europa.eu/principles-countries-history/symbols/european-flag_en" aria-label="European Union" target="_blank" rel="noopener noreferrer"><img src="https://upload.wikimedia.org/wikipedia/commons/b/b7/Flag_of_Europe.svg" alt="European Union flag"></a>
+                <div class="funding-copy"><strong>European Union</strong><p>Horizon 2020 Marie Skłodowska-Curie COFUND · LEaDing fellowship · 2018–2020</p><p class="awardee">Awardee: Weiming Wang</p></div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer"><a href="../index.html">Jun Wu homepage</a></footer>
+</main>
+</body>
+</html>

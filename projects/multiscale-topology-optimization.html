@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Multi-scale topology optimization across component layouts, de-homogenization, and architected microstructures.">
+    <title>Multi-scale Topology Optimization | Jun Wu</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #111111;
+            --muted: #53666c;
+            --link: #006b89;
+            --accent: #004e68;
+            --cyan: #00a6d6;
+            --light-cyan: #6ebbd5;
+            --line: #c9e3eb;
+            --paper: #fff;
+            --page: #f1f9fb;
+            --panel: #e9f6fa;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { margin: 0; color: var(--ink); background: var(--page); font: 16px/1.55 Helvetica, Arial, sans-serif; }
+        a { color: var(--link); text-decoration: none; }
+        a:hover { color: var(--accent); text-decoration: underline; }
+        a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+        .page { max-width: 1160px; margin: 0 auto; padding: 26px 30px 50px; background: var(--paper); box-shadow: 0 8px 32px rgba(32, 52, 66, .08); }
+        .hero { display: grid; grid-template-columns: 1fr; gap: .7rem; margin: 0 -30px 1rem; padding: 1.25rem 30px .8rem; border-top: 4px solid var(--cyan); background: linear-gradient(115deg, #e5f6fb 0%, #f2fafc 62%, #fff 100%); }
+        h1 { max-width: none; margin: 0 0 .45rem; color: var(--ink); font: normal clamp(2.3rem, 4.5vw, 3.45rem)/1.06 Constantia, "Lucida Bright", Georgia, serif; letter-spacing: -.025em; }
+        .lede { max-width: none; margin: 0; color: #3c555e; font-size: 1.07rem; }
+        .teaser-carousel { position: relative; padding: 0 3.1rem; }
+        .hero-gallery { min-height: 0; }
+        .hero-gallery figure { display: none; min-width: 0; margin: 0; overflow: hidden; border: 1px solid #c9e3eb; border-radius: 6px; background: #fff; box-shadow: 0 3px 12px rgba(0,89,116,.08); }
+        .hero-gallery figure.is-active { display: flex; flex-direction: column; }
+        .hero-gallery img { display: block; width: 100%; height: clamp(168px, 24vw, 280px); padding: .4rem; object-fit: contain; }
+        .hero-gallery figcaption { padding: .42rem .7rem; border-top: 1px solid var(--line); color: #183e4b; font-size: .88rem; font-weight: 600; text-align: center; }
+        .carousel-arrow { position: absolute; z-index: 1; top: 50%; display: grid; width: 2.6rem; height: 2.6rem; place-items: center; transform: translateY(-50%); border: 1px solid #a9d4e1; border-radius: 50%; background: rgba(255,255,255,.96); color: #005773; font-size: 1.5rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,89,116,.12); }
+        .carousel-arrow:hover { background: #fff; color: var(--accent); }
+        .carousel-arrow:focus-visible, .carousel-dot:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+        .carousel-arrow.prev { left: 0; }
+        .carousel-arrow.next { right: 0; }
+        .carousel-dots { display: flex; justify-content: center; gap: .55rem; margin-top: .35rem; }
+        .carousel-dot { width: .68rem; height: .68rem; padding: 0; border: 0; border-radius: 50%; background: #9dcbd9; cursor: pointer; }
+        .carousel-dot[aria-current="true"] { background: #007fa3; box-shadow: 0 0 0 3px rgba(0,166,214,.18); }
+        .topic-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 1.3rem 0 1.8rem; padding: .8rem 1rem; border: 1px solid #b7dce7; border-left: 5px solid var(--cyan); border-radius: 6px; background: #e9f6fa; }
+        .nav-label { margin-right: .2rem; color: #24434d; font-size: .82rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+        .topic-nav a { display: inline-flex; align-items: center; min-height: 2.4rem; padding: .48rem .8rem; border: 1px solid #9fcbd9; border-radius: 4px; background: #fff; color: #005773; font-size: .9rem; font-weight: 600; }
+        .topic-nav a:hover { border-color: #007fa3; background: #d8eef5; color: #003f55; text-decoration: none; }
+        .topic-nav a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+        .topic-section { margin: 2.4rem 0 0; scroll-margin-top: 1rem; }
+        .section-heading { display: flex; align-items: baseline; gap: .75rem; margin-bottom: .2rem; padding-bottom: .55rem; border-bottom: 1px solid var(--line); }
+        .section-number { color: #007fa3; font-size: .93rem; font-weight: 700; }
+        .section-heading { border-bottom-color: var(--line); border-bottom-width: 2px; }
+        .topic-title { margin: 0; color: #111; font: normal 1.65rem/1.2 Constantia, "Lucida Bright", Georgia, serif; }
+        .section-summary { width: 100%; max-width: none; margin: .55rem 0 1rem; color: var(--muted); }
+        .paper-list { display: grid; grid-template-columns: 1fr; }
+        .paper { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 1rem; align-items: center; min-width: 0; padding: .85rem .2rem; border-bottom: 1px solid var(--line); }
+        .paper-thumb { display: block; width: 148px; height: 96px; padding: .28rem; object-fit: contain; border-radius: 4px; background: #eff8fb; }
+        .paper-copy { min-width: 0; }
+        .paper h3 { margin: 0 0 .22rem; font: 600 1rem/1.35 Helvetica, Arial, sans-serif; }
+        .paper p { margin: .14rem 0; }
+        .authors { color: #394854; font-size: .9rem; }
+        .venue { color: var(--muted); font-size: .87rem; font-style: italic; }
+        .paper-links { display: block; overflow-x: auto; white-space: nowrap; margin-top: .34rem !important; font-size: .87rem; }
+        .bib-link { display: inline; white-space: nowrap; }
+        .paper-badge { display: inline-block; margin: .15rem 0 .25rem; padding: .12rem .42rem; border-radius: 3px; background: #e1f4f9; color: #005773; font-size: .72rem; font-weight: 700; }
+        .collaborators { margin-top: 2.6rem; padding: 1.25rem 1.35rem; border-top: 3px solid var(--cyan); border-radius: 0 0 7px 7px; background: #eff8fb; }
+        .collaborators h2 { margin: 0 0 .4rem; color: #111; font: normal 1.6rem/1.2 Constantia, "Lucida Bright", Georgia, serif; }
+        .collaborators-intro { margin: 0 0 .9rem; color: var(--muted); font-size: .9rem; }
+        .affiliation-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem 1rem; }
+        .affiliation { margin: 0; padding: 0; font-size: .9rem; }
+        .affiliation strong { display: block; color: #005773; }
+        .collaborator-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+        .affiliation-row { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: .75rem; align-items: center; min-width: 0; padding: .7rem; border: 1px solid var(--line); border-radius: 5px; background: rgba(255,255,255,.72); }
+        .university-logo { display: flex; width: 82px; height: 54px; align-items: center; justify-content: center; padding: .25rem; }
+        .university-logo img { display: block; max-width: 100%; max-height: 46px; object-fit: contain; }
+        .footer { margin-top: 2rem; padding-top: .8rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+        @media (max-width: 760px) {
+            .page { padding: 18px 16px 36px; }
+            .hero { grid-template-columns: 1fr; gap: .65rem; margin: 0 -16px .8rem; padding: 1rem 16px .65rem; }
+            h1 { max-width: none; }
+            .teaser-carousel { padding: 0 2.3rem; }
+            .hero-gallery { min-height: 0; }
+            .hero-gallery img { height: 168px; }
+            .carousel-arrow { width: 2rem; height: 2rem; font-size: 1.2rem; }
+            .paper { grid-template-columns: 112px minmax(0, 1fr); gap: .7rem; padding: .75rem 0; }
+            .paper-thumb { width: 112px; height: 82px; }
+            .affiliation-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 430px) {
+            .paper { grid-template-columns: 88px minmax(0, 1fr); gap: .55rem; }
+            .paper-thumb { width: 88px; height: 72px; }
+            .paper h3 { font-size: .94rem; }
+            .authors, .venue, .paper-links { font-size: .82rem; }
+        }
+    </style>
+</head>
+<body>
+<main class="page">
+    <header class="hero">
+        <div>
+            <h1>Multi-scale Topology Optimization</h1>
+            <p class="lede">Designing structures across scales: optimizing the component layout, translating tensor fields into continuous geometries, and tailoring microstructures to control material behavior.</p>
+        </div>
+        <div class="teaser-carousel" aria-label="Project highlights">
+            <button class="carousel-arrow prev" type="button" aria-label="Previous teaser">‹</button>
+            <div class="hero-gallery" aria-live="polite">
+                <figure class="is-active"><img src="../data/image/bone-explanation.png" alt="Bone cross-section, its stress-aligned internal architecture, and the optimized porous bone geometry"><figcaption>Bone-inspired infill · part-scale optimization</figcaption></figure>
+                <figure><img src="../data/image/ConformingLattice.png" alt="Conforming lattice design process and fabricated chair"><figcaption>Conforming lattice · continuous de-homogenization</figcaption></figure>
+                <figure><img src="../data/image/3D-microarchitected-implant.png" alt="Patient-specific micro-architected implant and lattice details"><figcaption>Micro-architected implant · tailored microstructures</figcaption></figure>
+            </div>
+            <button class="carousel-arrow next" type="button" aria-label="Next teaser">›</button>
+            <div class="carousel-dots" aria-label="Choose teaser">
+                <button class="carousel-dot" type="button" aria-label="Show bone-inspired infill" aria-current="true"></button>
+                <button class="carousel-dot" type="button" aria-label="Show conforming lattice chair" aria-current="false"></button>
+                <button class="carousel-dot" type="button" aria-label="Show micro-architected implant" aria-current="false"></button>
+            </div>
+        </div>
+    </header>
+
+    <nav class="topic-nav" aria-label="Page sections">
+        <span class="nav-label">On this page</span>
+        <a href="#review-title">Review</a>
+        <a href="#full-scale">Full-scale topology optimization</a>
+        <a href="#de-homogenization">De-homogenization</a>
+        <a href="#microstructures">Microstructures</a>
+    </nav>
+
+    <article class="paper" aria-labelledby="review-title">
+        <img class="paper-thumb" src="../data/teaser/multiscale.png" alt="Illustration of a structural design and its microstructures at two scales">
+        <div class="paper-copy">
+            <h3 id="review-title">Topology Optimization of Multi-scale Structures: A Review</h3>
+            <p class="authors">Jun Wu, Ole Sigmund, and Jeroen P. Groen</p>
+            <p class="venue">Structural and Multidisciplinary Optimization, 2021</p>
+            <span class="paper-badge">ESI Highly Cited Paper</span>
+            <p class="paper-links"><a href="https://doi.org/10.1007/s00158-021-02881-8" target="_blank" rel="noopener noreferrer">DOI</a> · <a class="bib-link" href="bibtex/topology-optimization-of-multi-scale-structures-a-review.bib" download>BibTeX</a> · <a href="https://www.dropbox.com/s/0cxiyijgwhuiuza/Multiscale_review.pdf?dl=0" target="_blank" rel="noopener noreferrer">PDF</a> · <a href="../projects/2021-multiscale-review.html">Project page</a></p>
+        </div>
+    </article>
+
+    <section class="topic-section" id="full-scale" aria-labelledby="full-scale-title">
+        <div class="section-heading"><span class="section-number">01</span><h2 class="topic-title" id="full-scale-title">Full-scale topology optimization</h2></div>
+        <p class="section-summary">(Density-based) Optimization of material layouts at the component scale under novel geomertic constraints and rules.</p>
+        <div class="paper-list">
+            <article class="paper">
+                <img class="paper-thumb" src="../data/teaser/TVCG2017.png" alt="Printed bone-like porous infill">
+                <div class="paper-copy"><h3>Infill Optimization for Additive Manufacturing—Approaching Bone-like Porous Structures</h3><p class="authors">Jun Wu, Niels Aage, Rüdiger Westermann, and Ole Sigmund</p><p class="venue">IEEE Transactions on Visualization and Computer Graphics, 2018</p><span class="paper-badge">ESI Hot Paper · ESI Highly Cited Paper</span><p class="paper-links"><a href="https://doi.org/10.1109/TVCG.2017.2655523" target="_blank" rel="noopener noreferrer">DOI</a> · <a class="bib-link" href="bibtex/infill-optimization-for-additive-manufacturing-approaching-bone-like-porous-structures.bib" download>BibTeX</a> · <a href="https://arxiv.org/abs/1608.04366" target="_blank" rel="noopener noreferrer">arXiv</a> · <a href="../data/pdf/TVCG2017-infill.pdf">PDF</a> · <a href="https://www.dropbox.com/s/77bmh3lnf5qxdjs/Infill.m?dl=0" target="_blank" rel="noopener noreferrer">Code</a> · <a href="../projects/2017-bone-infill.html">Project page</a></p></div>
+            </article>
+            <article class="paper">
+                <img class="paper-thumb" src="../data/image/beam-shell-infill.png" alt="Optimized shell and infill in a loaded beam">
+                <div class="paper-copy"><h3>Minimum Compliance Topology Optimization of Shell-Infill Composites for Additive Manufacturing</h3><p class="authors">Jun Wu, Anders Clausen, and Ole Sigmund</p><p class="venue">Computer Methods in Applied Mechanics and Engineering, 2017</p><p class="paper-links"><a href="https://doi.org/10.1016/j.cma.2017.08.018" target="_blank" rel="noopener noreferrer">DOI</a> · <a class="bib-link" href="bibtex/minimum-compliance-topology-optimization-of-shell-infill-composites-for-additive-manufacturing.bib" download>BibTeX</a> · <a href="../data/pdf/CMAME2017.pdf">PDF</a> · <a href="../projects/2017-shell-infill.html">Project page</a></p></div>
+            </article>
+            <article class="paper">
+                <img class="paper-thumb" src="../data/teaser/Projection2.png" alt="Orthotropic infill unit cell and its rotated coordinate system">
+                <div class="paper-copy"><h3>Homogenization-based Stiffness Optimization and Projection of 2D Coated Structures with Orthotropic Infill</h3><p class="authors">Jeroen Groen, Jun Wu, and Ole Sigmund</p><p class="venue">Computer Methods in Applied Mechanics and Engineering, 2019</p><p class="paper-links"><a href="https://doi.org/10.1016/j.cma.2019.02.031" target="_blank" rel="noopener noreferrer">DOI</a> · <a class="bib-link" href="bibtex/homogenization-based-stiffness-optimization-and-projection-of-2d-coated-structures-with-orthotropic-infill.bib" download>BibTeX</a> · <a href="https://arxiv.org/abs/1808.04740" target="_blank" rel="noopener noreferrer">arXiv</a> · <a href="https://www.dropbox.com/s/fspw56ypx73vekr/CMAME2019HomogenizationCoatedStructures.pdf?dl=0" target="_blank" rel="noopener noreferrer">PDF</a> · <a href="../projects/2019-Optimization-and-Projection-of-Coated-Structures-with-Orthotropic-Infill.html">Project page</a></p></div>
+            </article>
+            <article class="paper">
+                <img class="paper-thumb" src="../data/teaser/SPM2018.png" alt="Adaptive quadtree infill in a loaded component">
+                <div class="paper-copy"><h3>Continuous Optimization of Adaptive Quadtree Structures</h3><p class="authors">Jun Wu</p><p class="venue">Computer-Aided Design, 2018</p><p class="paper-links"><a href="https://doi.org/10.1016/j.cad.2018.04.008" target="_blank" rel="noopener noreferrer">DOI</a> · <a class="bib-link" href="bibtex/continuous-optimization-of-adaptive-quadtree-structures.bib" download>BibTeX</a> · <a href="http://arxiv.org/abs/1712.04523" target="_blank" rel="noopener noreferrer">arXiv</a> · <a href="../data/pdf/SPM2018.pdf">PDF</a> · <a href="https://www.dropbox.com/s/by1ti61nkhspw7b/topQuadtreeOC.m?dl=0" target="_blank" rel="noopener noreferrer">Code</a> · <a href="../projects/2018-continuous-quadtree.html">Project page</a></p></div>
+            </article>
+            <article class="paper">
+                <img class="paper-thumb" src="../data/teaser/stressVis.png" alt="Stress trajectories guiding porous infill">
+                <div class="paper-copy"><h3>Stress Topology Analysis for Porous Infill Optimization</h3><p class="authors">Junpeng Wang, Jun Wu, and Rüdiger Westermann</p><p class="venue">Structural and Multidisciplinary Optimization, 2022</p><p class="paper-links"><a href="https://doi.org/10.1007/s00158-022-03186-0" target="_blank" rel="noopener noreferrer">DOI</a> · <a class="bib-link" href="bibtex/stress-topology-analysis-for-porous-infill-optimization.bib" download>BibTeX</a> · <a href="https://arxiv.org/abs/2108.09675" target="_blank" rel="noopener noreferrer">arXiv</a> · <a href="https://www.dropbox.com/s/13eha4zfy5czmeh/SMO2022_StressTopology.pdf?dl=0" target="_blank" rel="noopener noreferrer">PDF</a> · <a href="https://github.com/Junpeng-Wang-TUM/Infill_plus" target="_blank" rel="noopener noreferrer">Code</a> · <a href="https://www.cs.cit.tum.de/cg/research/publications/2021/stress-topology-analysis-for-porous-infill-optimization/" target="_blank" rel="noopener noreferrer">Project page</a></p></div>
+            </article>
+            <article class="paper">
+                <img class="paper-thumb" src="../data/teaser/CAD2016-1.png" alt="Self-supporting rhombic infill structure">
+                <div class="paper-copy"><h3>Self-Supporting Rhombic Infill Structures for Additive Manufacturing</h3><p class="authors">Jun Wu, Charlie C.L. Wang, Xiaoting Zhang, and Rüdiger Westermann</p><p class="venue">Computer-Aided Design, 2016</p><p class="paper-links"><a href="https://doi.org/10.1016/j.cad.2016.07.006" target="_blank" rel="noopener noreferrer">DOI</a> · <a class="bib-link" href="bibtex/self-supporting-rhombic-infill-structures-for-additive-manufacturing.bib" download>BibTeX</a> · <a href="../data/pdf/CAD2016-rhombic.pdf">PDF</a> · <a href="../projects/2016-rhombic-infill.html">Project page</a></p></div>
+            </article>
+        </div>
+    </section>
+
+    <section class="topic-section" id="de-homogenization" aria-labelledby="dehom-title">
+        <div class="section-heading"><span class="section-number">02</span><h2 class="topic-title" id="dehom-title">De-homogenization</h2></div>
+        <p class="section-summary">Translation of (optimized) tensor fields defined on discrete grids into continuous structures, with a focus on geometric approaches.</p>
+        <div class="paper-list">
+            <article class="paper">
+                <img class="paper-thumb" src="../data/teaser/lattice.png" alt="Printed chair with a conforming lattice structure">
+                <div class="paper-copy"><h3>Design and Optimization of Conforming Lattice Structures</h3><p class="authors">Jun Wu, Weiming Wang, and Xifeng Gao</p><p class="venue">IEEE Transactions on Visualization and Computer Graphics, 2021</p><span class="paper-badge">ESI Highly Cited Paper</span><p class="paper-links"><a href="https://doi.org/10.1109/TVCG.2019.2938946" target="_blank" rel="noopener noreferrer">DOI</a> · <a class="bib-link" href="bibtex/design-and-optimization-of-conforming-lattice-structures.bib" download>BibTeX</a> · <a href="https://arxiv.org/abs/1905.02902" target="_blank" rel="noopener noreferrer">arXiv</a> · <a href="https://www.dropbox.com/s/97hqixjt2f3lzeh/Conforming_Lattice_Structures.pdf?dl=0" target="_blank" rel="noopener noreferrer">PDF</a> · <a href="../projects/2019-conforming-lattice.html">Project page</a></p></div>
+            </article>
+            <article class="paper">
+                <img class="paper-thumb" src="../data/teaser/de-homo.png" alt="Streamlines used to generate a de-homogenized structure">
+                <div class="paper-copy"><h3>A Streamline-guided De-Homogenization Approach for Structural Design</h3><p class="authors">Junpeng Wang, Rüdiger Westermann, and Jun Wu</p><p class="venue">ASME Journal of Mechanical Design, 2023</p><p class="paper-links"><a href="https://doi.org/10.1115/1.4056148" target="_blank" rel="noopener noreferrer">DOI</a> · <a class="bib-link" href="bibtex/a-streamline-guided-de-homogenization-approach-for-structural-design.bib" download>BibTeX</a> · <a href="https://arxiv.org/abs/2207.09172" target="_blank" rel="noopener noreferrer">arXiv</a> · <a href="https://mediatum.ub.tum.de/doc/1691955/wmbhdp4xmzqtzwxrxzffasij4.Junpeng%20Wang.pdf" target="_blank" rel="noopener noreferrer">PDF</a> · <a href="https://www.cs.cit.tum.de/cg/research/publications/2022/a-streamline-guided-de-homogenization-approach-for-structural-design/" target="_blank" rel="noopener noreferrer">Project page</a></p></div>
+            </article>
+            <article class="paper">
+                <img class="paper-thumb" src="../data/teaser/multiload.png" alt="Functionally graded triangular lattice under multiple loading conditions">
+                <div class="paper-copy"><h3>Design and Optimization of Functionally-graded Triangular Lattices for Multiple Loading Conditions</h3><p class="authors">Junpeng Wang, Rüdiger Westermann, Xifeng Gao, and Jun Wu</p><p class="venue">Computer Methods in Applied Mechanics and Engineering, 2024</p><p class="paper-links"><a href="https://doi.org/10.1016/j.cma.2024.117335" target="_blank" rel="noopener noreferrer">DOI</a> · <a class="bib-link" href="bibtex/design-and-optimization-of-functionally-graded-triangular-lattices-for-multiple-loading-conditions.bib" download>BibTeX</a> · <a href="https://arxiv.org/abs/2402.15458" target="_blank" rel="noopener noreferrer">arXiv</a> · <a href="https://arxiv.org/pdf/2402.15458" target="_blank" rel="noopener noreferrer">PDF</a> · <a href="../projects/2024-de-homogenization-multiloads.html">Project page</a></p></div>
+            </article>
+            <article class="paper">
+                <img class="paper-thumb" src="../data/teaser/hexLattice.png" alt="Stress-aligned hexahedral lattice structures">
+                <div class="paper-copy"><h3>Stress-Aligned Hexahedral Lattice Structures</h3><p class="authors">Dennis Bukenberger, Junpeng Wang, Jun Wu, and Rüdiger Westermann</p><p class="venue">Computer Graphics Forum, 2024</p><p class="paper-links"><a href="https://doi.org/10.1111/cgf.15265" target="_blank" rel="noopener noreferrer">DOI</a> · <a class="bib-link" href="bibtex/stress-aligned-hexahedral-lattice-structures.bib" download>BibTeX</a> · <a href="https://github.com/dbukenberger/HexahedralLattice" target="_blank" rel="noopener noreferrer">Code</a></p></div>
+            </article>
+            <article class="paper">
+                <img class="paper-thumb" src="../data/teaser/speedySheets.png" alt="Stress-scaled sheet infill designs">
+                <div class="paper-copy"><h3>Speedy Stress-Scaled Sheet Structure Synthesis</h3><p class="authors">Dennis R. Bukenberger, Jun Wu, and Rüdiger Westermann</p><p class="venue">ACM Symposium on Computational Fabrication, 2026</p><p class="paper-links"><a href="https://doi.org/10.1145/3828611.3845636" target="_blank" rel="noopener noreferrer">DOI</a> · <a class="bib-link" href="bibtex/speedy-stress-scaled-sheet-structure-synthesis.bib" download>BibTeX</a> · <a href="https://www.bukenberger.net/pdfs/2026_bukenberger_speedy_stress-scaled_sheet_structure_synthesis.pdf" target="_blank" rel="noopener noreferrer">PDF</a> · <a href="https://github.com/dbukenberger/SpeedySheets" target="_blank" rel="noopener noreferrer">Code</a></p></div>
+            </article>
+            <article class="paper">
+                <img class="paper-thumb" src="../data/teaser/voronoiStructures.png" alt="Stress-driven anisotropic Voronoi structures">
+                <div class="paper-copy"><h3>Stress-Driven Anisotropic Voronoi Structures</h3><p class="authors">Dennis R. Bukenberger, Jun Wu, and Rüdiger Westermann</p><p class="venue">ACM Transactions on Graphics, 2026</p><p class="paper-links"><a href="https://doi.org/10.1145/3864020" target="_blank" rel="noopener noreferrer">DOI</a> · <a class="bib-link" href="bibtex/stress-driven-anisotropic-voronoi-structures.bib" download>BibTeX</a> · <a href="https://www.bukenberger.net/pdfs/2026_bukenberger_stress-driven_anisogropic_voronoi_structures.pdf" target="_blank" rel="noopener noreferrer">PDF</a> · <a href="https://github.com/dbukenberger/VoronoiStructures" target="_blank" rel="noopener noreferrer">Code</a></p></div>
+            </article>
+        </div>
+    </section>
+
+    <section class="topic-section" id="microstructures" aria-labelledby="micro-title">
+        <div class="section-heading"><span class="section-number">03</span><h2 class="topic-title" id="micro-title">Microstructures and parameterized design optimization</h2></div>
+        <p class="section-summary">Design and optimization of microstructures and parameterized structural architectures to achieve targeted material properties and functional performance.</p>
+        <div class="paper-list">
+            <article class="paper">
+                <img class="paper-thumb" src="../data/teaser/implant2.png" alt="Functionally graded implant microstructures">
+                <div class="paper-copy"><h3>Compatibility in Microstructural Optimization for Additive Manufacturing</h3><p class="authors">Eric Garner, Helena M.A. Kolken, Charlie C.L. Wang, Amir A. Zadpoor, and Jun Wu</p><p class="venue">Additive Manufacturing, 2019</p><p class="paper-links"><a href="https://doi.org/10.1016/j.addma.2018.12.007" target="_blank" rel="noopener noreferrer">DOI</a> · <a class="bib-link" href="bibtex/compatibility-in-microstructural-optimization-for-additive-manufacturing.bib" download>BibTeX</a> · <a href="https://www.dropbox.com/s/2dsaqote7vldrmw/AM2018Compatibility.pdf?dl=0" target="_blank" rel="noopener noreferrer">PDF</a> · <a href="https://www.dropbox.com/s/4ff4d0otmjyp1c8/topX_Dual.m?dl=0" target="_blank" rel="noopener noreferrer">Code</a> · <a href="../projects/2018-compatibility-microstructures.html">Project page</a></p></div>
+            </article>
+            <article class="paper">
+                <img class="paper-thumb" src="../data/teaser/diff-microstructures.png" alt="Series of differentiable microstructures with changing geometry">
+                <div class="paper-copy"><h3>Topology Optimization of Differentiable Microstructures</h3><p class="authors">Xiaoya Zhai, Weiming Wang, Falai Chen, and Jun Wu</p><p class="venue">Computer Methods in Applied Mechanics and Engineering, 2024</p><p class="paper-links"><a href="https://doi.org/10.1016/j.cma.2023.116530" target="_blank" rel="noopener noreferrer">DOI</a> · <a class="bib-link" href="bibtex/topology-optimization-of-differentiable-microstructures.bib" download>BibTeX</a> · <a href="https://www.dropbox.com/scl/fi/8cjqdnxc5sg5ugy5zff7c/CMAME2023_DifferentiableMicrostructures.pdf?rlkey=qw4bclszh3qf6duomh9tomol9&amp;dl=0" target="_blank" rel="noopener noreferrer">PDF</a> · <a href="../projects/2024-diff-micro.html">Project page</a></p></div>
+            </article>
+            <article class="paper">
+                <img class="paper-thumb" src="../data/teaser/microImplant.png" alt="Patient-specific implant with a graded micro-architecture">
+                <div class="paper-copy"><h3>Multi-objective Design Optimization of 3D Micro-architected Implants</h3><p class="authors">Eric Garner, Jun Wu, and Amir A. Zadpoor</p><p class="venue">Computer Methods in Applied Mechanics and Engineering, 2022</p><p class="paper-links"><a href="https://doi.org/10.1016/j.cma.2022.115102" target="_blank" rel="noopener noreferrer">DOI</a> · <a class="bib-link" href="bibtex/multi-objective-design-optimization-of-3d-micro-architected-implants.bib" download>BibTeX</a> · <a href="https://research.tudelft.nl/files/122718814/1_s1.0_S0045782522002961_main.pdf" target="_blank" rel="noopener noreferrer">PDF</a> · <a href="../projects/2022-3D-Microarchitected-Implant.html">Project page</a></p></div>
+            </article>
+        </div>
+    </section>
+
+    <section class="collaborators" aria-labelledby="collaborators-title">
+        <div class="collaborator-layout">
+            <div class="collaborator-content">
+                <h2 id="collaborators-title">Collaborators</h2>
+                <div class="affiliation-grid">
+                    <div class="affiliation-row"><a class="university-logo" href="https://www.tudelft.nl/en/" aria-label="TU Delft" target="_blank" rel="noopener noreferrer"><img src="https://quspinlab.tudelft.nl/images/logopic/TUDelft_logo.png" alt="TU Delft"></a><p class="affiliation"><strong>TU Delft</strong>Eric Garner, Weiming Wang, Amir A. Zadpoor, Charlie C.L. Wang, and Helena M.A. Kolken</p></div>
+                    <div class="affiliation-row"><a class="university-logo" href="https://www.dtu.dk/english" aria-label="Technical University of Denmark" target="_blank" rel="noopener noreferrer"><img src="https://media.adm.dtu.dk/designguide/DTU_Design_Guide_Pro_User/DTU_Design_Guide_Logo/Corporate_Red/Corp_Red_RGB/Corp_Red_RGB.png" alt="DTU"></a><p class="affiliation"><strong>DTU Denmark</strong>Ole Sigmund, Niels Aage, Jeroen P. Groen, and Anders Clausen</p></div>
+                    <div class="affiliation-row"><a class="university-logo" href="https://www.tum.de/en/" aria-label="Technical University of Munich" target="_blank" rel="noopener noreferrer"><img src="https://upload.wikimedia.org/wikipedia/commons/c/c8/Logo_of_the_Technical_University_of_Munich.svg" alt="Technical University of Munich"></a><p class="affiliation"><strong>TU Munich</strong>Rüdiger Westermann, Junpeng Wang, and Dennis R. Bukenberger</p></div>
+                    <div class="affiliation-row"><a class="university-logo" href="https://www.ustc.edu.cn/" aria-label="University of Science and Technology of China" target="_blank" rel="noopener noreferrer"><img src="https://scms.ustc.edu.cn/_upload/article/images/87/1e/254050f54467ba4aeed4c7e8ef98/68689497-bb20-4afb-9add-ff1812086796.png" alt="University of Science and Technology of China"></a><p class="affiliation"><strong>USTC</strong>Xiaoya Zhai and Falai Chen</p></div>
+                </div>
+                <p class="collaborators-intro" style="margin:.8rem 0 0"><strong>Other collaborator:</strong> Xifeng Gao</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer"><a href="../index.html">Jun Wu homepage</a></footer>
+</main>
+<script>
+(() => {
+    const slides = Array.from(document.querySelectorAll('.hero-gallery figure'));
+    const dots = Array.from(document.querySelectorAll('.carousel-dot'));
+    const carousel = document.querySelector('.teaser-carousel');
+    let current = 0;
+    const show = (index) => {
+        current = (index + slides.length) % slides.length;
+        slides.forEach((slide, i) => {
+            slide.classList.toggle('is-active', i === current);
+            slide.setAttribute('aria-hidden', String(i !== current));
+            dots[i].setAttribute('aria-current', String(i === current));
+        });
+    };
+    carousel.querySelector('.prev').addEventListener('click', () => show(current - 1));
+    carousel.querySelector('.next').addEventListener('click', () => show(current + 1));
+    dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
+    carousel.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft') show(current - 1);
+        if (event.key === 'ArrowRight') show(current + 1);
+    });
+    show(0);
+})();
+</script>
+</body>
+</html>
